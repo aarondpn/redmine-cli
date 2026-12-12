@@ -5,20 +5,20 @@ go 1.27.0
 require (
 	github.com/atotto/clipboard v0.1.4
 	github.com/charmbracelet/bubbles v0.21.1
-	github.com/charmbracelet/bubbletea v1.3.10
-	github.com/charmbracelet/glamour v1.0.0
+	github.com/charmbracelet/bubbletea v1.3.11
+	github.com/charmbracelet/glamour v1.0.1
 	github.com/charmbracelet/huh v0.8.0
-	github.com/charmbracelet/lipgloss v1.1.1-0.20250404203927-76690c660834
-	github.com/google/jsonschema-go v0.4.3
+	github.com/charmbracelet/lipgloss v1.1.1
+	github.com/google/jsonschema-go v0.4.4
 	github.com/itchyny/gojq v0.12.20
-	github.com/lithammer/fuzzysearch v1.1.8
-	github.com/modelcontextprotocol/go-sdk v1.8.0
+	github.com/lithammer/fuzzysearch v1.1.9
+	github.com/modelcontextprotocol/go-sdk v1.9.1
 	github.com/muesli/termenv v0.16.0
 	github.com/pterm/pterm v0.12.84
 	github.com/sigstore/sigstore-go v1.4.1
 	github.com/spf13/cobra v1.10.2
 	github.com/spf13/pflag v1.1.0
-	github.com/theupdateframework/go-tuf/v2 v2.5.0
+	github.com/theupdateframework/go-tuf/v2 v2.6.0
 	github.com/zalando/go-keyring v0.2.8
 	golang.org/x/net v0.64.0
 	golang.org/x/term v0.48.0
