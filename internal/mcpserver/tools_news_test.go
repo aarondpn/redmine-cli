@@ -2,6 +2,7 @@ package mcpserver
 
 import (
 	"context"
+	"encoding/json"
 	"strings"
 	"testing"
 
@@ -68,6 +69,20 @@ func TestGetNewsTool_Includes(t *testing.T) {
 	}
 }
 
+// isJSONInt reports whether v, a JSON number decoded into an any, is the
+// integer want. The SDK client decodes numbers as float64 up to v1.8 and as
+// json.Number from v1.9. A JSON string never matches.
+func isJSONInt(v any, want int64) bool {
+	switch n := v.(type) {
+	case float64:
+		return n == float64(want)
+	case json.Number:
+		i, err := n.Int64()
+		return err == nil && i == want
+	}
+	return false
+}
+
 func TestCreateNewsTool_ReadBackID(t *testing.T) {
 	h, calls := recordingHandler(t, map[string]string{
 		"GET /users/current.json":      `{"user":{"id":2,"login":"alice","firstname":"Alice","lastname":"A"}}`,
@@ -86,7 +101,7 @@ func TestCreateNewsTool_ReadBackID(t *testing.T) {
 		t.Fatalf("err=%v res=%+v", err, res)
 	}
 	sc, ok := res.StructuredContent.(map[string]any)
-	if !ok || sc["id"] != float64(7) {
+	if !ok || !isJSONInt(sc["id"], 7) {
 		t.Errorf("structured = %#v, want id 7", res.StructuredContent)
 	}
 	post := calls()[0]
