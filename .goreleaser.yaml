@@ -94,16 +94,17 @@ homebrew_casks:
       bash: completions/redmine.bash
       zsh: completions/redmine.zsh
       fish: completions/redmine.fish
-    # Homebrew 7.0.4 deprecated `postflight` in favour of `postflight_steps`.
-    # The stanza is written through `custom_block`. GoReleaser 2.19+ can also
-    # emit it via `hooks.post.install_steps` with `{{ .StagedPath }}`; moving
-    # there would need a check of the rendered cask. The rendered cask is
-    # passed through Go templating, so Homebrew's `{{staged_path}}` token has
-    # to be escaped.
-    custom_block: |
-      postflight_steps do
-        run "/usr/bin/xattr", args: ["-dr", "com.apple.quarantine", "{{ "{{staged_path}}" }}/redmine"]
-      end
+    # Renders a `postflight_steps` block (Homebrew 7.0.4 deprecated
+    # `postflight`). The quarantine attribute only exists on macOS, and
+    # /usr/bin/xattr does not exist on Linux, so the step must stay inside
+    # `on_macos`: without it, installing on Linux fails with exit 127 and
+    # Homebrew rolls the install back (#259). CI checks the rendered cask.
+    hooks:
+      post:
+        install_steps: |
+          on_macos do
+            run "/usr/bin/xattr", args: ["-dr", "com.apple.quarantine", "{{ .StagedPath }}/redmine"]
+          end
     repository:
       owner: aarondpn
       name: homebrew-tap
