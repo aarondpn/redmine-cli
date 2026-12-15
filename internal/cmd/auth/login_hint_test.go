@@ -58,7 +58,12 @@ func TestLoginConnectError_Hints(t *testing.T) {
 		{name: "unknown authority", err: fmt.Errorf("request failed: %w", x509.UnknownAuthorityError{}), want: loginUntrustedCertHint},
 		// The macOS verifier can report an untrusted chain without a typed x509 error.
 		{name: "untyped verification failure", err: fmt.Errorf("request failed: %w", &tls.CertificateVerificationError{Err: errors.New(`x509: "localhost" certificate is not trusted`)}), want: loginUntrustedCertHint},
-		{name: "host name mismatch", err: &tls.CertificateVerificationError{Err: x509.HostnameError{Host: "x"}}, want: ""},
+		// HostnameError.Error() dereferences Certificate, so it needs one, as
+		// crypto/tls always provides.
+		{name: "host name mismatch", err: &tls.CertificateVerificationError{Err: x509.HostnameError{
+			Certificate: &x509.Certificate{DNSNames: []string{"redmine.example.com"}},
+			Host:        "redmine.example.org",
+		}}, want: ""},
 		{name: "expired certificate", err: &tls.CertificateVerificationError{Err: x509.CertificateInvalidError{Reason: x509.Expired}}, want: ""},
 	}
 	for _, tt := range tests {
@@ -69,6 +74,11 @@ func TestLoginConnectError_Hints(t *testing.T) {
 			}
 			if !strings.Contains(err.Error(), "could not connect to Redmine server") {
 				t.Errorf("err = %v", err)
+			}
+			// fmt recovers a panicking Error method into "%!s(PANIC=...)", which
+			// would otherwise hide a broken test error value.
+			if text := cmdutil.FormatError(err); strings.Contains(err.Error(), "PANIC=") || strings.Contains(text, "PANIC=") {
+				t.Errorf("error formatting panicked: %q", text)
 			}
 		})
 	}
