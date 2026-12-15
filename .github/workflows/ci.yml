@@ -131,7 +131,23 @@ jobs:
           # Same exact version as release.yml.
           # renovate: datasource=github-releases depName=goreleaser/goreleaser
           version: "v2.20.6"
-          args: release --snapshot --clean --skip=sbom,homebrew
+          args: release --snapshot --clean --skip=sbom
+
+      # Snapshot mode writes the cask to dist/ without publishing it. Its
+      # quarantine removal must stay inside on_macos: /usr/bin/xattr does not
+      # exist on Linux, and a failing postflight rolls the install back (#259).
+      - name: Check generated Homebrew cask
+        run: |
+          set -euo pipefail
+          cask=dist/homebrew/Casks/redmine.rb
+          cat "$cask"
+          ruby -c "$cask"
+          before=$(grep -B1 '/usr/bin/xattr' "$cask" | head -n1 || true)
+          if [ "$(grep -c '/usr/bin/xattr' "$cask")" -ne 1 ] ||
+            ! grep -Eq '^[[:space:]]*on_macos do$' <<<"$before"; then
+            echo "::error file=.goreleaser.yaml::the generated cask must run /usr/bin/xattr only inside an on_macos block"
+            exit 1
+          fi
 
       - name: Smoke-test MCP image
         run: |
