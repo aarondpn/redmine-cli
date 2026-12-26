@@ -204,8 +204,8 @@ jobs:
       # (`mcp-publisher-pin` in ci.yml) downloads the tarball and fails on a
       # mismatch, so a stale hash cannot reach a release.
       # renovate: datasource=github-release-attachments depName=modelcontextprotocol/registry
-      MCP_PUBLISHER_VERSION: v1.8.26
-      MCP_PUBLISHER_SHA256: 0236fbded8db89b856ac1497158895350e29343e57d6106647ee30cd570af2e6
+      MCP_PUBLISHER_VERSION: v1.8.41
+      MCP_PUBLISHER_SHA256: 19c312e8ca959461cdcd66dd64439a0cbfba0ba0ad546faf9ab2b69d66955821
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
         with:
