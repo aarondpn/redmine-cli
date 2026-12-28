@@ -130,7 +130,7 @@ jobs:
         with:
           # Same exact version as release.yml.
           # renovate: datasource=github-releases depName=goreleaser/goreleaser
-          version: "v2.20.6"
+          version: "v2.20.7"
           args: release --snapshot --clean --skip=sbom
 
       # Snapshot mode writes the cask to dist/ without publishing it. Its
